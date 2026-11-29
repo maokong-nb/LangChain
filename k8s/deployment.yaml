@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: langchain-parts-dispatch
+  labels:
+    app: langchain-parts-dispatch
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: langchain-parts-dispatch
+  template:
+    metadata:
+      labels:
+        app: langchain-parts-dispatch
+    spec:
+      containers:
+        - name: app
+          image: langchain-parts-dispatch:latest
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: langchain-parts-dispatch-svc
+spec:
+  selector:
+    app: langchain-parts-dispatch
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: ClusterIP
